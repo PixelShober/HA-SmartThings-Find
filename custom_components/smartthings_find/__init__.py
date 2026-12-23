@@ -24,8 +24,6 @@ from .const import (
     CONF_USER_AUTH_TOKEN,
     CONF_LOGIN_ID,
     CONF_WEB_JSESSIONID,
-    CONF_ACTIVE_MODE_OTHERS,
-    CONF_ACTIVE_MODE_OTHERS_DEFAULT,
     CONF_ACTIVE_MODE_SMARTTAGS,
     CONF_ACTIVE_MODE_SMARTTAGS_DEFAULT,
     CONF_UPDATE_INTERVAL,
@@ -81,10 +79,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     # Web authentication uses cookies, which must stay isolated to this account.
     session = async_create_clientsession(hass)
     active_smarttags = entry.options.get(CONF_ACTIVE_MODE_SMARTTAGS, CONF_ACTIVE_MODE_SMARTTAGS_DEFAULT)
-    active_others = entry.options.get(CONF_ACTIVE_MODE_OTHERS, CONF_ACTIVE_MODE_OTHERS_DEFAULT)
     hass.data[DOMAIN][entry.entry_id].update({
-        CONF_ACTIVE_MODE_SMARTTAGS:  active_smarttags,
-        CONF_ACTIVE_MODE_OTHERS: active_others,
+        CONF_ACTIVE_MODE_SMARTTAGS: active_smarttags,
     })
 
     # No CSRF fetch needed for OAuth

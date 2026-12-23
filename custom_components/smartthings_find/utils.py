@@ -27,7 +27,7 @@ from cryptography.hazmat.primitives.asymmetric import padding as asym_padding
 from yarl import URL
 
 from .const import (
-    DOMAIN, BATTERY_LEVELS, CONF_ACTIVE_MODE_SMARTTAGS, CONF_ACTIVE_MODE_OTHERS,
+    DOMAIN, BATTERY_LEVELS, CONF_ACTIVE_MODE_SMARTTAGS, CONF_ACTIVE_MODE_SMARTTAGS_DEFAULT,
     CLIENT_ID_AUTH, CLIENT_ID_FIND, CLIENT_ID_ONECONNECT, SCOPE_AUTH, SCOPE_FIND,
     CONF_ACCESS_TOKEN, CONF_REFRESH_TOKEN, CONF_AUTH_SERVER_URL, CONF_USER_ID,
     CONF_IOT_ACCESS_TOKEN, CONF_IOT_REFRESH_TOKEN, CONF_DEVICE_ID,
@@ -1138,6 +1138,9 @@ async def get_device_location(hass: HomeAssistant, session: aiohttp.ClientSessio
             "location_found": False
         }
 
+    if hass.data[DOMAIN][entry_id].get(CONF_ACTIVE_MODE_SMARTTAGS, CONF_ACTIVE_MODE_SMARTTAGS_DEFAULT):
+        await _web_request_location_update(hass, session, entry_id, dev_data)
+
     try:
         status, response = await _execute_installed_app(
             hass,
@@ -1515,6 +1518,46 @@ async def _web_ring(
         return False, f"web_result_{(result or {}).get('resultCode')}"
 
     return False, "web_session_failed"
+
+
+async def _web_request_location_update(
+    hass: HomeAssistant,
+    session: aiohttp.ClientSession,
+    entry_id: str,
+    dev_data: dict
+) -> None:
+    """
+    Active mode: best-effort nudge for a fresh GPS fix before the geolocation
+    read below. Goes through the classic web API (same endpoint as ring), so
+    it needs the web session from CONF_WEB_JSESSIONID; without it, this is a
+    silent no-op and the caller just falls back to the last cached fix.
+
+    ponytail: assumes the CHECK_CONNECTION_WITH_LOCATION op (confirmed live
+    pre-rewrite, see git history) still feeds the same backend that the
+    SmartThings tracker API's /trackers/geolocation now reads from - RING
+    already relies on that cross-API assumption and is verified working. If a
+    live tag test shows no fresher fix after enabling this, that assumption
+    is the first thing to revisit.
+    """
+    data_store = hass.data[DOMAIN][entry_id]
+    if not await _web_ensure_session(hass, session, entry_id):
+        return
+    dvce_id, _ = await _web_dvce_id(hass, session, entry_id, dev_data)
+    if not dvce_id:
+        return
+    try:
+        async with session.post(
+            f"{URL_STF}/dm/addOperation.do",
+            params={"_csrf": data_store["web_csrf"]},
+            json={
+                "dvceId": dvce_id,
+                "operation": "CHECK_CONNECTION_WITH_LOCATION",
+                "usrId": data_store.get(CONF_USER_ID),
+            }
+        ):
+            pass
+    except Exception as e:
+        _LOGGER.debug("Active-mode location request failed: %s", e)
 
 
 async def _ring_command(

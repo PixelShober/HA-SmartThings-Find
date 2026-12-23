@@ -23,8 +23,6 @@ from .const import (
     CONF_UPDATE_INTERVAL_DEFAULT,
     CONF_ACTIVE_MODE_SMARTTAGS,
     CONF_ACTIVE_MODE_SMARTTAGS_DEFAULT,
-    CONF_ACTIVE_MODE_OTHERS,
-    CONF_ACTIVE_MODE_OTHERS_DEFAULT
 )
 from .utils import do_login_stage_one, do_login_stage_two
 import asyncio
@@ -174,12 +172,6 @@ class SmartThingsFindOptionsFlowHandler(OptionsFlowWithConfigEntry):
                     CONF_ACTIVE_MODE_SMARTTAGS,
                     default=self.options.get(
                         CONF_ACTIVE_MODE_SMARTTAGS, CONF_ACTIVE_MODE_SMARTTAGS_DEFAULT
-                    ),
-                ): bool,
-                vol.Optional(
-                    CONF_ACTIVE_MODE_OTHERS,
-                    default=self.options.get(
-                        CONF_ACTIVE_MODE_OTHERS, CONF_ACTIVE_MODE_OTHERS_DEFAULT
                     ),
                 ): bool,
                 # Ringing phones/tablets/earbuds needs a session from the web

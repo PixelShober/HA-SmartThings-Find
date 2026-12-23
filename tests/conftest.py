@@ -107,6 +107,33 @@ def _install_homeassistant_stub() -> None:
     entity_platform.AddEntitiesCallback = AddEntitiesCallback
     modules["homeassistant.helpers.entity_platform"] = entity_platform
 
+    # Below: additionally needed by utils.py (device_tracker.py doesn't import it).
+    exceptions_mod = types.ModuleType("homeassistant.exceptions")
+
+    class ConfigEntryAuthFailed(Exception):
+        pass
+    exceptions_mod.ConfigEntryAuthFailed = ConfigEntryAuthFailed
+    modules["homeassistant.exceptions"] = exceptions_mod
+
+    entity_mod = types.ModuleType("homeassistant.helpers.entity")
+
+    class DeviceInfo(dict):
+        pass
+    entity_mod.DeviceInfo = DeviceInfo
+    modules["homeassistant.helpers.entity"] = entity_mod
+
+    aiohttp_client_mod = types.ModuleType("homeassistant.helpers.aiohttp_client")
+    aiohttp_client_mod.async_get_clientsession = lambda hass: None
+    modules["homeassistant.helpers.aiohttp_client"] = aiohttp_client_mod
+
+    device_registry_mod = types.ModuleType("homeassistant.helpers.device_registry")
+    device_registry_mod.async_get = lambda hass: None
+    modules["homeassistant.helpers.device_registry"] = device_registry_mod
+
+    entity_registry_mod = types.ModuleType("homeassistant.helpers.entity_registry")
+    entity_registry_mod.async_get = lambda hass: None
+    modules["homeassistant.helpers.entity_registry"] = entity_registry_mod
+
     sys.modules.update(modules)
 
 

@@ -75,9 +75,9 @@ Setup notes (in German) are in [RING.md](RING.md#automatisch-erneuern-login-bot-
 
 ## Notes on active/passive mode
 
-Starting with version 0.2.0, it is possible to configure whether to use the integration in an active or passive mode. In passive mode the integration only fetches the location from the server which was last reported to STF. In active mode the integration sends an actual "request location update" request. This will make the STF server try to connect to e.g. your phone, get the current location and send it back to the STF server from where the integration can then read it. This has quite a big impact on the devices battery and in some cases might also wake up the screen of the phone or tablet.
+It is possible to configure whether to use the integration in an active or passive mode for SmartTags. In passive mode the integration only fetches the location last reported to STF. In active mode it also sends a "request location update" first, which makes the STF server ask the tag to report a fresh fix. This can increase battery consumption.
 
-By default active mode is enabled for SmartTags but disabled for any other devices. You can change this behaviour on the integrations page by clicking on `Configure`. Here you can also set the update interval, which is set to 120 seconds by default.
+Active mode needs the web session described above (`JSESSIONID` cookie) - without it, it silently has no effect and the integration just stays in passive mode. Phones, tablets and earbuds never report a location through this integration (only ring, see above), so active mode only applies to SmartTags. You can change this and the update interval (120 seconds by default) on the integrations page under `Configure`.
 
 
 ## Installation Instructions
